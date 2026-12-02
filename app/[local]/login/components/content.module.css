@@ -1,0 +1,276 @@
+.page {
+	position: relative;
+	min-height: 100svh;
+	overflow: hidden;
+	background:
+		radial-gradient(circle at 12% 18%, rgb(255 238 208 / 75%), transparent 30%),
+		radial-gradient(circle at 90% 82%, rgb(255 210 215 / 60%), transparent 35%), #fffaf5;
+	color: #2f2530;
+}
+
+.page::before,
+.page::after {
+	position: absolute;
+	border-radius: 999px;
+	content: '';
+	pointer-events: none;
+}
+
+.page::before {
+	top: -12rem;
+	right: 12%;
+	width: 25rem;
+	height: 25rem;
+	background: rgb(255 196 118 / 18%);
+	filter: blur(2px);
+}
+
+.page::after {
+	bottom: -14rem;
+	left: 8%;
+	width: 30rem;
+	height: 30rem;
+	background: rgb(247 137 160 / 13%);
+}
+
+.shell {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(340px, 430px);
+	gap: clamp(2rem, 7vw, 8rem);
+	align-items: center;
+	width: min(1120px, calc(100% - 3rem));
+	min-height: 100svh;
+	margin: 0 auto;
+	padding: 3rem 0;
+}
+
+.visual {
+	position: relative;
+	display: grid;
+	place-items: center;
+	min-height: 34rem;
+}
+
+.visualGlow {
+	position: absolute;
+	width: min(32rem, 90%);
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: rgb(255 255 255 / 70%);
+	box-shadow: 0 2rem 5rem rgb(220 128 113 / 12%);
+}
+
+.cat {
+	position: relative;
+	width: min(28rem, 90%);
+	aspect-ratio: 1;
+	filter: drop-shadow(0 1.5rem 1.5rem rgb(160 94 82 / 15%));
+}
+
+.cat :global(svg) {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.pupils {
+	position: absolute;
+	top: 40.1%;
+	left: 50%;
+	width: 100%;
+	height: 13%;
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+.pupil {
+	position: absolute;
+	top: 50%;
+	width: 2.8%;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: #39232b;
+	transform: translate(calc(-50% + var(--eye-x)), calc(-50% + var(--eye-y)));
+	transition: transform 120ms ease-out;
+}
+
+.pupil:first-child {
+	left: 39%;
+}
+
+.pupil:last-child {
+	left: 61%;
+}
+
+.copy {
+	max-width: 33rem;
+}
+
+.eyebrow {
+	margin: 0 0 1rem;
+	color: #d26963;
+	font-size: 0.75rem;
+	font-weight: 800;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+}
+
+.title {
+	margin: 0;
+	font-size: clamp(2.4rem, 5vw, 4.7rem);
+	font-weight: 800;
+	letter-spacing: -0.07em;
+	line-height: 0.98;
+}
+
+.description {
+	max-width: 27rem;
+	margin: 1.5rem 0 0;
+	color: #806b70;
+	font-size: 1.05rem;
+	line-height: 1.7;
+}
+
+.card {
+	margin-top: 2rem;
+	padding: 1.5rem;
+	border: 1px solid rgb(225 194 188 / 65%);
+	border-radius: 1.5rem;
+	background: rgb(255 255 255 / 72%);
+	box-shadow: 0 1.5rem 3rem rgb(154 94 87 / 10%);
+	backdrop-filter: blur(12px);
+}
+
+.cardLabel {
+	margin: 0 0 1rem;
+	color: #9c7d7e;
+	font-size: 0.78rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.buttons {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.button {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	padding: 0.9rem 1rem 0.9rem 1.15rem;
+	border: 0;
+	border-radius: 0.9rem;
+	color: white;
+	font: inherit;
+	font-size: 0.95rem;
+	font-weight: 700;
+	cursor: pointer;
+	background: #3b2932;
+	transition:
+		transform 180ms ease,
+		box-shadow 180ms ease,
+		background 180ms ease;
+}
+
+.button:hover {
+	background: #5a3740;
+	box-shadow: 0 0.7rem 1.2rem rgb(59 41 50 / 18%);
+	transform: translateY(-2px);
+}
+
+.button:focus-visible {
+	outline: 3px solid rgb(210 105 99 / 45%);
+	outline-offset: 3px;
+}
+
+.buttonSecondary {
+	background: #e48a7d;
+}
+
+.buttonSecondary:hover {
+	background: #d6756d;
+}
+
+.arrow {
+	font-size: 1.15rem;
+}
+
+.logout {
+	margin-top: 1.1rem;
+	padding: 0;
+	border: 0;
+	color: #a76d72;
+	font: inherit;
+	font-size: 0.82rem;
+	cursor: pointer;
+	background: transparent;
+}
+
+.logout:hover {
+	color: #773f4b;
+	text-decoration: underline;
+}
+
+.message,
+.error {
+	margin: 1rem 0 0;
+	padding: 0.75rem 0.9rem;
+	border-radius: 0.75rem;
+	font-size: 0.82rem;
+	line-height: 1.5;
+}
+
+.message {
+	color: #6b5157;
+	background: #fff1e9;
+}
+
+.error {
+	color: #a33f4b;
+	background: #fff0f1;
+}
+
+@media (max-width: 760px) {
+	.shell {
+		grid-template-columns: 1fr;
+		gap: 0;
+		padding: 1.5rem 0 3rem;
+	}
+
+	.visual {
+		min-height: 18rem;
+	}
+
+	.cat {
+		width: min(20rem, 78vw);
+	}
+
+	.copy {
+		margin: 0 auto;
+		width: min(100%, 28rem);
+		text-align: center;
+	}
+
+	.description {
+		margin-right: auto;
+		margin-left: auto;
+		font-size: 0.95rem;
+	}
+
+	.card {
+		text-align: left;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pupil,
+	.button {
+		transition: none;
+	}
+}

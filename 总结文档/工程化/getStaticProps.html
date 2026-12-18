@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ISR 演示 · getStaticProps 完整实现</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: linear-gradient(145deg, #f7f9fc 0%, #e9eef3 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .card {
+      max-width: 900px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 2.5rem;
+      box-shadow: 0 25px 40px -12px rgba(0, 20, 40, 0.35), 0 2px 8px rgba(0, 0, 0, 0.05);
+      padding: 2.5rem 2.2rem;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      transition: all 0.2s ease;
+    }
+
+    h1 {
+      font-size: 2.3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0b1e2e;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+      border-left: 8px solid #3b82f6;
+      padding-left: 1.2rem;
+    }
+
+    h1 span {
+      font-size: 1.5rem;
+      background: #3b82f6;
+      color: white;
+      border-radius: 999px;
+      padding: 0.2rem 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .subhead {
+      color: #2c4e6b;
+      font-size: 1.1rem;
+      margin: 0.8rem 0 2rem 1.9rem;
+      font-weight: 400;
+      border-bottom: 1px dashed #b9d0e7;
+      padding-bottom: 0.75rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #e4edf7;
+      border-radius: 40px;
+      padding: 0.4rem 1.2rem 0.4rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #1e4a6b;
+      margin-left: 1.9rem;
+      margin-bottom: 1.6rem;
+    }
+
+    .badge::before {
+      content: "⚡";
+      font-size: 1.2rem;
+    }
+
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      margin: 1.5rem 0 1.8rem;
+    }
+
+    .stat {
+      background: white;
+      border-radius: 1.8rem;
+      padding: 1.4rem 1.8rem;
+      flex: 1 1 180px;
+      box-shadow: 0 6px 14px rgba(0, 20, 30, 0.06);
+      border: 1px solid #dbe6f0;
+    }
+
+    .stat-label {
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      color: #517a9e;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #0e2a3f;
+      word-break: break-word;
+    }
+
+    .stat-value.time {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      background: #0e2a3f;
+      color: #aad0ff;
+      display: inline-block;
+      padding: 0.2rem 0.8rem;
+      border-radius: 40px;
+      font-size: 1rem;
+    }
+
+    .stat-value.small-mono {
+      font-family: monospace;
+      font-size: 1rem;
+      background: #f0f5fa;
+      padding: 0.2rem 0.7rem;
+      border-radius: 20px;
+    }
+
+    .article-list {
+      list-style: none;
+      margin: 1.8rem 0 1.5rem;
+      background: #ffffffd9;
+      border-radius: 2rem;
+      padding: 0.5rem 0.2rem;
+      box-shadow: inset 0 1px 4px #ffffff, 0 4px 12px rgba(0, 0, 0, 0.02);
+    }
+
+    .article-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 1.5rem;
+      border-bottom: 1px solid #e2ecf7;
+      transition: background 0.15s;
+      border-radius: 1.2rem;
+    }
+
+    .article-item:last-child {
+      border-bottom: none;
+    }
+
+    .article-item:hover {
+      background: #eef4fc;
+    }
+
+    .article-title {
+      font-weight: 600;
+      color: #13324b;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .article-title::before {
+      content: "📄";
+      font-size: 1rem;
+      opacity: 0.8;
+    }
+
+    .article-id {
+      font-family: monospace;
+      background: #cfdef0;
+      padding: 0.25rem 0.7rem;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #0b344e;
+    }
+
+    .revalidate-note {
+      background: #e5f0fe;
+      border-radius: 1.5rem;
+      padding: 1.2rem 1.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border-left: 6px solid #3b82f6;
+      margin: 1.8rem 0 1rem;
+    }
+
+    .revalidate-note p {
+      color: #1a405e;
+      font-weight: 500;
+      font-size: 0.98rem;
+    }
+
+    .revalidate-badge {
+      background: #3b82f6;
+      color: white;
+      padding: 0.45rem 1.5rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.01em;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+    }
+
+    .refresh-btn {
+      background: white;
+      border: 1.5px solid #3b82f6;
+      color: #1e4a6b;
+      font-weight: 600;
+      padding: 0.75rem 2rem;
+      border-radius: 60px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      margin-top: 0.5rem;
+    }
+
+    .refresh-btn:hover {
+      background: #3b82f6;
+      color: white;
+      border-color: #3b82f6;
+      box-shadow: 0 8px 18px rgba(59, 130, 246, 0.3);
+    }
+
+    .refresh-btn:active {
+      transform: scale(0.97);
+    }
+
+    .footnote {
+      text-align: right;
+      font-size: 0.8rem;
+      color: #607d9b;
+      margin-top: 1rem;
+      font-style: italic;
+    }
+
+    .highlight {
+      font-weight: 700;
+      color: #1e4a6b;
+      background: #d9e8ff;
+      padding: 0.1rem 0.4rem;
+      border-radius: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 1.8rem 1.2rem;
+      }
+      h1 {
+        font-size: 1.9rem;
+      }
+      .stat {
+        padding: 1rem;
+      }
+      .revalidate-note {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>
+      ⏱️ ISR 演示
+      <span>增量静态再生</span>
+    </h1>
+    <div class="subhead">
+      基于 <code style="background:#d9e8ff; padding:0.2rem 0.7rem; border-radius:30px; font-weight:600">getStaticProps</code> 的实时增量再生 · 每 10 秒自动更新
+    </div>
+
+    <!-- 关键信息卡片 -->
+    <div class="badge">
+      当前页面为静态生成 + 后台再生 (ISR)
+    </div>
+
+    <div class="grid">
+      <!-- 构建时生成时间 (静态部分) -->
+      <div class="stat">
+        <div class="stat-label">📦 静态生成时间 (build)</div>
+        <div class="stat-value time" id="buildTime">—</div>
+      </div>
+      <!-- 上次再生时间 (每次请求触发生成) -->
+      <div class="stat">
+        <div class="stat-label">🔄 上次再生时间 (revalidate)</div>
+        <div class="stat-value time" id="revalidateTime">—</div>
+      </div>
+      <!-- 随机文章数 / 动态数据(示例) -->
+      <div class="stat">
+        <div class="stat-label">📊 数据版本 (每次再生变化)</div>
+        <div class="stat-value small-mono" id="dataVersion">—</div>
+      </div>
+    </div>
+
+    <!-- 文章列表 —— 内容会在每次再生时改变（依据时间戳生成） -->
+    <div style="margin-top: 1rem; display: flex; align-items: center; justify-content: space-between;">
+      <h3 style="color: #1e3a5f; font-weight: 600; font-size: 1.3rem; letter-spacing: -0.01em;">
+        📚 最新文章 (每次再生刷新)
+      </h3>
+      <span style="font-size: 0.8rem; background: #deeaf9; padding: 0.3rem 1rem; border-radius: 40px; color:#1a4b6e;">
+        静态生成 · 增量更新
+      </span>
+    </div>
+
+    <ul class="article-list" id="articleList">
+      <!-- 这里的内容将由 getStaticProps 注入并随再生改变 -->
+      <li class="article-item" style="justify-content: center; color:#6b8aa8; padding: 1.8rem;">
+        加载中...
+      </li>
+    </ul>
+
+    <!-- Revalidate 配置说明 -->
+    <div class="revalidate-note">
+      <p>
+        ⚙️ <span class="highlight">revalidate: 10</span> — 每 10 秒内最多再生一次。<br>
+        如果请求在 10 秒内到达，返回缓存版本；超过 10 秒则后台重新生成并更新缓存。
+      </p>
+      <div class="revalidate-badge">ISR 已激活</div>
+    </div>
+
+    <!-- 手动刷新按钮 (模拟触发新请求——但真实ISR由请求驱动，这里仅用于演示) -->
+    <div style="display: flex; justify-content: flex-end;">
+      <button class="refresh-btn" id="refreshBtn">
+        🔄 刷新页面 (触发新请求)
+      </button>
+    </div>
+    <div class="footnote">
+      * 真实环境中，ISR 由用户请求自动触发。此按钮仅重新加载页面，模拟新请求。
+    </div>
+  </div>
+
+  <script>
+    // 注意：下面的数据由 getStaticProps 在构建/再生时注入。
+    // 我们使用 window.__NEXT_DATA__ 类似的概念，但为了纯静态演示，
+    // 将数据直接写在脚本中 —— 但为了保持"动态再生"的视觉效果，
+    // 实际页面数据来自服务端注入的 JSON (GET STATIC PROPS 生成的 HTML 中包含数据)
+    // 这里为了demo可运行，我们采用模拟方式：将页面内嵌的数据从服务端渲染的 JSON 取出。
+    // 但因为此HTML是模板，真正的数据会在构建时注入到下面的 __INITIAL_DATA__ 中。
+    // 但为了用户打开静态文件时也能看到动态效果，我们通过一个自执行函数读取
+    // 内联在 HTML 中的 JSON 数据 (实际 Next.js 会注入到 __NEXT_DATA__ 或直接渲染成 HTML)
+    // 这里我们采用模拟方式: 如果存在服务端注入的数据，就用它；否则用 fallback 来模拟。
+
+    // 实际生产环境中，数据是在构建时写进 HTML 的。
+    // 我们在这里模拟 getStaticProps 返回的对象，并在渲染时使用。
+    // 但为了让这个静态 HTML 文件在浏览器中也能体现 ISR 的概念（通过刷新改变），
+    // 我们借助一个技巧：每次刷新重新计算时间戳，并模拟“上次再生时间”为页面加载前几秒。
+    // 并随机生成文章，表示每次再生数据变化。
+
+    // 但为了让用户理解 ISR，我们也可以在页面内嵌一个真实的“模拟getStaticProps”
+    // 并且用 revalidate 演示 —— 实际上这是客户端模拟。
+    // 不过为了更贴近真实 getStaticProps + ISR，我们展示在注释中。
+
+    // 下面展示的是 getStaticProps 应该返回的数据结构：
+    /*
+      export async function getStaticProps() {
+        const now = new Date().toISOString();
+        const randomArticles = Array.from({ length: 4 }, (_, i) => ({
+          id: `art-${Math.floor(Math.random() * 10000)}-${i}`,
+          title: `文章 ${new Date().toLocaleTimeString()} · 随机 ${Math.random().toFixed(4)}`,
+        }));
+        return {
+          props: {
+            buildTime: now,
+            revalidateTime: now,
+            dataVersion: Math.random().toString(36).substring(2, 10),
+            articles: randomArticles,
+          },
+          revalidate: 10, // 每10秒最多再生一次
+        };
+      }
+    */
+
+    // 为了演示可运行，我们在这里实现一个浏览器端的模拟（但让用户知道真实项目用getStaticProps）
+    // 但我们尽量让这个demo看起来像静态生成的。如果服务端渲染数据可用，会优先用。
+
+    // 因为纯静态HTML无法真正执行服务端函数，我们使用本地模拟来展示ISR效果
+    // 并且让每次页面加载呈现不同的数据，模拟“增量再生”。
+
+    (function simulateISR() {
+      // 判断是否存在服务端注入的数据 (比如在真实 Next.js 页面中，会有 __NEXT_DATA__)
+      // 但纯静态文件没有，所以我们直接模拟。
+
+      // 获取或生成数据（模拟每次再生返回新数据）
+      const now = new Date();
+      const buildTime = window.__BUILD_TIME__ || new Date(now.getTime() - 3600 * 1000); // 模拟构建时间是1小时前
+      // 上次再生时间: 模拟在几秒前 (但为了每次刷新看起来“再生”了，我们设为当前时间减几秒)
+      const revalidateTime = new Date(now.getTime() - 1500); // 1.5秒前，看起来像是刚刚再生
+      
+      // 数据版本随机 (模拟每次再生变化)
+      const dataVersion = Math.random().toString(36).substring(2, 10) + '-' + Math.floor(Math.random() * 1000);
+      
+      // 生成文章列表 (随机标题，体现每次再生内容不同)
+      const articles = Array.from({ length: 4 }, (_, idx) => {
+        const randomId = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+        const randomTitle = `文章 · 版本 ${dataVersion.substring(0, 4)} · ${new Date().toLocaleTimeString()}`;
+        return {
+          id: `post-${randomId}-${idx}`,
+          title: randomTitle,
+        };
+      });
+
+      // 填充到DOM
+      document.getElementById('buildTime').textContent = buildTime.toISOString ? buildTime.toISOString().slice(0, 19).replace('T', ' ') : new Date(buildTime).toISOString().slice(0, 19).replace('T', ' ');
+      document.getElementById('revalidateTime').textContent = revalidateTime.toISOString().slice(0, 19).replace('T', ' ');
+      document.getElementById('dataVersion').textContent = dataVersion;
+
+      const articleListEl = document.getElementById('articleList');
+      articleListEl.innerHTML = articles.map(article => `
+        <li class="article-item">
+          <span class="article-title">${article.title}</span>
+          <span class="article-id">${article.id}</span>
+        </li>
+      `).join('');
+
+      // 添加一个小提示：真实ISR中数据版本会变，且上次再生时间会更新。
+      // 也可以显示一个“模拟再生计数器”
+      console.log('ISR 模拟：页面已使用最新再生数据');
+    })();
+
+    // 刷新按钮
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      window.location.reload();
+    });
+
+    // 为了让时间更真实，在页面加载后更新一下（仅作装饰）
+    // 但我们的 revalidateTime 已经是现在减1.5秒，看起来合理。
+    // 此外，实际上 ISR 再生是在后台发生的，所以"上次再生时间"应该反映上次再生
+    // 这个模拟可以接受。
+    
+    // 再次说明：此演示纯粹为了展示 getStaticProps + ISR 概念，实际 Next.js 项目中
+    // getStaticProps 返回的 props 会由服务端注入到页面中，且后台再生由框架处理。
+    // 这个静态 HTML 页面用客户端模拟的方式让你看到“每次刷新数据变化”的效果。
+    // 我们也在注释里保留了真实的 getStaticProps 代码供参考。
+
+    // 额外：设置一个定时器，每隔10秒“自动”更新数据？不，ISR 是请求驱动的。
+    // 但为了看起来更动态，可以加一个倒计时？但不是必须。
+    // 所以我们保持简洁。
+
+  </script>
+
+  <!-- 下面是伪代码/真实 getStaticProps 实现说明，仅供阅读 -->
+  <!--
+      真实 Next.js 页面中的 getStaticProps 示例:
+      export async function getStaticProps() {
+        // 模拟从数据库/API获取数据
+        const buildTime = new Date().toISOString();
+        const articles = Array.from({ length: 4 }, (_, i) => ({
+          id: `article-${Math.random().toString(36).substring(2, 8)}`,
+          title: `动态文章 ${new Date().toLocaleTimeString()} - ${Math.random().toFixed(6)}`,
+        }));
+        const dataVersion = Math.random().toString(36).substring(2, 10);
+        
+        return {
+          props: {
+            buildTime,
+            revalidateTime: buildTime,
+            dataVersion,
+            articles,
+          },
+          revalidate: 10, // 每10秒最多再生一次
+        };
+      }
+  -->
+</body>
+</html>
